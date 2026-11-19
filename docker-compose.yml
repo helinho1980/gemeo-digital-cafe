@@ -1,0 +1,14 @@
+# Banco PostgreSQL + PostGIS para o Gêmeo Digital.
+# Subir:  docker compose up -d
+# Os scripts de db/init/ rodam automaticamente na primeira criação do volume.
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: gemeo_cafe_db
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro

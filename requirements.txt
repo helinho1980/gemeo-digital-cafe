@@ -1,0 +1,15 @@
+numpy>=1.26
+pandas>=2.1
+requests>=2.31
+yfinance>=0.2.40
+python-dotenv>=1.0
+SQLAlchemy>=2.0
+psycopg2-binary>=2.9
+streamlit>=1.35
+plotly>=5.20
+pytest>=8.0
+
+# Sprint 3 (camada espacial) - instalar quando chegar lá:
+# earthengine-api
+# geopandas
+# rasterio
