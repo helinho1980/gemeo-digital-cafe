@@ -1,26 +1,11 @@
-# Python
-__pycache__/
-*.pyc
-.venv/
-.pytest_cache/
-*.egg-info/
-.ipynb_checkpoints/
-
-# Segredos
 .env
-credentials*.json
-
-# Dados (versionar só os .gitkeep; dados reais ficam fora do git)
-data/raw/*
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+pgdata/
 data/interim/*
 data/processed/*
-data/external/*
-!data/**/.gitkeep
-
-# Entrevistas podem conter dados pessoais de produtores
-pesquisa/entrevistas/*
-!pesquisa/entrevistas/.gitkeep
-
-# Docker / SO
-pgdata/
-.DS_Store
+!data/interim/.gitkeep
+!data/processed/.gitkeep

@@ -1,15 +1,31 @@
-numpy>=1.26
-pandas>=2.1
-requests>=2.31
-yfinance>=0.2.40
-python-dotenv>=1.0
-SQLAlchemy>=2.0
-psycopg2-binary>=2.9
-streamlit>=1.35
-plotly>=5.20
-pytest>=8.0
+# Núcleo
+numpy
+pandas
+requests
+python-dotenv
+yfinance
 
-# Sprint 3 (camada espacial) - instalar quando chegar lá:
+# Painel
+streamlit
+plotly
+
+# Banco (PostgreSQL/PostGIS)
+sqlalchemy>=2.0
+psycopg2-binary
+
+# Notebooks e leitura de planilhas (CEPEA)
+matplotlib
+openpyxl
+xlrd
+jupyter
+
+# Testes
+pytest
+
+# Sprint 3 (satélite) - instalar só quando for usar:
 # earthengine-api
-# geopandas
-# rasterio
+
+# API
+fastapi
+uvicorn[standard]
+httpx

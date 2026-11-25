@@ -1,64 +1,35 @@
-# Gêmeo Digital Bio-Econômico para a Cafeicultura
+# Gêmeo Digital bio-econômico do café (Garça/SP)
 
-Plataforma de apoio à decisão que cria uma réplica virtual de cada **talhão** de café,
-cruzando **clima + satélite + mercado** para responder perguntas do tipo
-*"e se eu reduzir a adubação em 20% com o dólar nesse patamar?"* — em linguagem do produtor
-(sacas/ha, custo por saca, margem líquida, risco de prejuízo).
-
-- **Recorte piloto:** Polo cafeeiro de Garça / Bauru – SP (Indicação Geográfica)
-- **Horizonte acadêmico:** Iniciação Científica → TCC → Doutorado Direto (2030)
-- **Princípio:** começar 100% com dados remotos (sem sensores IoT) e dados que o produtor já tem.
+Projeto de doutorado direto. Cadeia: clima → balanço hídrico → produtividade → resultado econômico.
 
 ## Estrutura
+- `src/gemeo_cafe/` — código reutilizável (ingestão, modelos, bioeconomia, db, app)
+- `scripts/` — passos da pipeline de dados (01 clima, 02 mercado, 03 consolidar, 04 banco, 05 balanço hídrico)
+- `db/init/` — SQL executado na criação do PostgreSQL/PostGIS
+- `notebooks/` — análises exploratórias
+- `data/raw/` — dados brutos (ex.: `preco_cepea.csv`); `interim/` e `processed/` não são versionados
+- `tests/` — testes automatizados
 
-```
-gemeo-digital-cafe/
-├── docs/                 Documentação de pesquisa e engenharia (comece por 00 e 07)
-│   └── caderno_pesquisa/ Perguntas de negócio do produtor -> hipóteses -> features
-├── db/init/              SQL do PostgreSQL + PostGIS (roda sozinho no docker compose)
-├── data/                 raw / interim / processed / external  (fora do git)
-├── src/gemeo_cafe/
-│   ├── config.py         Configuração central (.env)
-│   ├── ingestao/         NASA POWER (clima), yfinance (mercado), Google Earth Engine (satélite)
-│   ├── modelos/          Estresse térmico (ISC/K), Monte Carlo, [balanço hídrico/GDD - Sprint 2]
-│   ├── bioeconomia/      Relação de troca (barter) e, depois, margem/hedge
-│   ├── db/               Conexão com o banco
-│   └── app/              Painel Streamlit (MVP para mostrar ao produtor)
-├── scripts/              Passo a passo executável (01 → 04)
-├── notebooks/            Análises exploratórias (Sprint 2)
-├── tests/                Testes automatizados (pytest)
-└── pesquisa/             Revisão bibliográfica, entrevistas, publicações, orientadores
-```
+## Primeira execução (Windows/PowerShell)
 
-## Primeiros passos
+    python -m venv .venv
+    .venv\Scripts\activate
+    pip install -r requirements.txt
+    pip install -e .
+    copy .env.example .env          # edite a senha do banco
+    python -m pytest -q             # deve passar tudo
 
-```bash
-cp .env.example .env            # ajuste a senha do banco
-make setup                      # cria .venv e instala dependências
-source .venv/bin/activate
-make test                       # 11 testes devem passar
-PYTHONPATH=src python scripts/04_simulacao_exemplo.py   # simulação sem internet/banco
+    python scripts/01_ingestao_clima.py
+    python scripts/02_ingestao_mercado.py
+    python scripts/03_consolidar_base.py
+    python scripts/05_balanco_hidrico.py --normalizar-isc
+    streamlit run src/gemeo_cafe/app/app_streamlit.py
 
-# com internet:
-PYTHONPATH=src python scripts/01_ingestao_clima.py
-PYTHONPATH=src python scripts/02_ingestao_mercado.py
-PYTHONPATH=src python scripts/03_consolidar_base.py
-make app                        # painel Streamlit
+API (Swagger em http://127.0.0.1:8000/docs): `uvicorn gemeo_cafe.api.main:app --reload`
 
-# banco (opcional nesta fase):
-make db-up
-```
+Banco (opcional, requer Docker): `docker compose up -d` e depois `python scripts/04_carregar_banco.py`.
+No Linux/macOS os mesmos passos existem como `make setup`, `make base`, `make app`, `make test`.
 
-> Dica: para não precisar de `PYTHONPATH=src`, rode `pip install -e .` depois de criar um
-> `pyproject.toml` (pendência P-08 em `docs/07_pendencias_e_correcoes.md`).
+`data/raw/preco_cepea.csv` hoje contém 5 linhas FICTÍCIAS (fonte=EXEMPLO_SINTETICO) só para a pipeline rodar. Substitua pela série real do CEPEA/ESALQ (arábica, R$/saca 60 kg): aceita o CSV `data,preco_saca_brl,fonte` ou a planilha baixada do site (colunas `Data` e `À vista R$`).
 
-## Estado atual (v0.1)
-
-| Camada | Estado |
-|---|---|
-| Banco (schema PostGIS) | pronto, ainda não conectado ao pipeline |
-| Ingestão clima / mercado | pronta (testar em campo com internet) |
-| Ingestão satélite (GEE) | pronta, **não testada** (exige conta GEE) |
-| Estresse térmico + Monte Carlo | pronto, testado, **parâmetros não calibrados** |
-| Painel Streamlit | pronto |
-| Balanço hídrico / graus-dia | pendente (Sprint 2) |
+Os parâmetros biológicos e econômicos são placeholders não calibrados.
