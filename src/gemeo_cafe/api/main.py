@@ -1,7 +1,7 @@
 """API do Gêmeo Digital do café (FastAPI).
 
 Rodar:  uvicorn gemeo_cafe.api.main:app --reload
-Docs interativas (Swagger): http://127.0.0.1:8000/docs
+Painel visual: http://127.0.0.1:8000  |  Docs técnicas (Swagger): http://127.0.0.1:8000/docs
 """
 from __future__ import annotations
 
@@ -10,7 +10,9 @@ from typing import Literal
 import numpy as np
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from pathlib import Path
+
+from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from gemeo_cafe import config
@@ -35,9 +37,17 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 Sistema = Literal["sequeiro", "irrigado"]
 
 
+PAINEL = Path(__file__).parent / "static" / "painel.html"
+
+
 @app.get("/", include_in_schema=False)
 def raiz():
-    return RedirectResponse("/docs")
+    return RedirectResponse("/painel")
+
+
+@app.get("/painel", include_in_schema=False)
+def painel():
+    return FileResponse(PAINEL, media_type="text/html")
 
 
 @app.get("/saude", summary="Estado do serviço e dos dados")

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gêmeo Digital do Café · Garça/SP</title>
+<style>
+:root{--mist:#eef3ee;--panel:#fff;--ink:#14291b;--soft:#5c6f61;--line:#cfdccf;--leaf:#2f6b41;--cherry:#b0283a;--gold:#d19a2a;--water:#2b6f9a}
+*{box-sizing:border-box}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--mist);color:var(--ink);font:16px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.app{display:grid;grid-template-columns:320px 1fr;min-height:100vh}
+aside{background:var(--ink);color:#e8f0e8;padding:28px 24px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h1{font-size:1.35rem;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
+aside .sub{color:#9db5a2;font-size:.88rem;margin:0 0 26px}
+.campo{margin:0 0 20px}
+.campo>label,.campo>span.t{display:flex;justify-content:space-between;font-size:.92rem;margin-bottom:6px;color:#c9dacb}
+.campo b{color:#fff;font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#0c1a11;border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:none;padding:10px;border-radius:9px;cursor:pointer;color:#a9c0ad;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--leaf);color:#fff}
+input[type=range]{width:100%;accent-color:var(--gold)}
+input[type=number],select{width:100%;padding:9px 10px;border-radius:9px;border:1px solid #2d4a37;background:#0c1a11;color:#fff}
+.dica{font-size:.8rem;color:#8ea894;margin:6px 0 0}
+main{padding:36px clamp(20px,4vw,56px) 60px;max-width:1100px}
+.aviso{display:none;background:#fff3d6;border-left:5px solid var(--gold);padding:12px 16px;border-radius:8px;margin-bottom:22px}
+.hero{font-size:clamp(1.7rem,3.4vw,2.6rem);line-height:1.18;letter-spacing:-.02em;margin:0 0 10px;max-width:24ch;font-weight:700}
+.hero em{font-style:normal;color:var(--leaf)}
+.risco{font-size:1.15rem;margin:0 0 30px}
+.risco strong{padding:2px 10px;border-radius:99px;color:#fff;background:var(--leaf)}
+.risco.med strong{background:var(--gold);color:#2b2008}.risco.alto strong{background:var(--cherry)}
+.nums{display:flex;flex-wrap:wrap;gap:0;margin:0 0 34px;border-block:1px solid var(--line)}
+.nums div{flex:1 1 180px;padding:16px 20px 16px 0}
+.nums div+div{padding-left:20px;border-left:1px solid var(--line)}
+.nums span{display:block;color:var(--soft);font-size:.88rem}
+.nums b{font-size:1.7rem;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+h2{font-size:1.2rem;margin:0 0 4px}
+.leg{color:var(--soft);margin:0 0 14px;max-width:62ch;font-size:.95rem}
+section{margin-bottom:38px}
+.faixa{position:relative;height:74px;border-radius:12px;overflow:hidden;background:#fff;border:1px solid var(--line)}
+.faixa .range{position:absolute;top:22px;height:30px;border-radius:15px;background:linear-gradient(90deg,#b0283acc,#d19a2acc,#2f6b41cc)}
+.faixa .zero{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+.faixa .med{position:absolute;top:14px;height:46px;width:4px;background:var(--ink);border-radius:2px}
+.faixa small{position:absolute;bottom:3px;font-size:.78rem;color:var(--soft);white-space:nowrap}
+.painel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.alt{position:relative;height:300px}
+.chip{display:inline-block;background:#e3eee5;border-radius:99px;padding:3px 12px;margin:0 6px 6px 0;font-size:.88rem}
+details{background:#e3eee5;border-radius:12px;padding:12px 16px;max-width:74ch}
+summary{cursor:pointer;font-weight:600}
+details p{margin:8px 0 0;font-size:.93rem}
+@media(max-width:860px){.app{grid-template-columns:1fr}aside{position:static;height:auto}.nums div+div{border-left:0;padding-left:0}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <h1>Gêmeo Digital do Café</h1>
+  <p class="sub">Lavoura de Garça/SP: simule o resultado da safra.</p>
+  <div class="campo"><span class="t">Como é irrigada a lavoura?</span>
+    <div class="seg" role="group" aria-label="Manejo hídrico">
+      <button id="b-seq" aria-pressed="true">Sequeiro</button><button id="b-irr" aria-pressed="false">Irrigado</button></div></div>
+  <div class="campo"><label for="pot">Produtividade possível <b id="v-pot"></b></label>
+    <input id="pot" type="range" min="15" max="70" step="1" value="40"><p class="dica">Em anos sem calor nem seca (sacas por hectare).</p></div>
+  <div class="campo"><label for="preco">Preço da saca <b id="v-preco"></b></label>
+    <input id="preco" type="range" min="800" max="2200" step="25" value="1450"></div>
+  <div class="campo"><label for="cfixo">Custo fixo por hectare (R$)</label><input id="cfixo" type="number" value="18000" step="500" min="0"></div>
+  <div class="campo"><label for="ccol">Custo de colheita por saca (R$)</label><input id="ccol" type="number" value="220" step="10" min="0"></div>
+  <div class="campo" id="c-irr" hidden><label for="cirr">Custo da irrigação por mm (R$/ha)</label><input id="cirr" type="number" value="0" step="1" min="0">
+    <p class="dica">Preencha com energia, água e mão de obra. Com zero, o irrigado leva vantagem demais.</p></div>
+  <div class="campo"><label for="rec">Quais safras usar?</label>
+    <select id="rec"><option value="todos">Todas as safras do histórico</option><option value="anos_quentes">Só as mais quentes</option><option value="anos_secos">Só as mais secas</option></select></div>
+</aside>
+<main>
+  <div class="aviso" id="aviso"></div>
+  <h2 style="font-size:1rem;color:var(--soft);font-weight:600">Resultado esperado por hectare</h2>
+  <p class="hero" id="hero">Calculando…</p>
+  <p class="risco" id="risco"></p>
+  <div class="nums" id="nums"></div>
+
+  <section><h2>Onde está o seu lucro</h2>
+    <p class="leg">A barra mostra 90% dos cenários simulados, do pior ao melhor. À esquerda da linha preta é prejuízo; o traço grosso é o resultado mais típico.</p>
+    <div class="faixa" id="faixa"></div></section>
+
+  <section><h2>Como foi cada safra de verdade</h2>
+    <p class="leg">Produtividade que a lavoura teria dado em cada ano, com o clima que realmente ocorreu. Verde é ano bom, vermelho é ano difícil. Clique numa safra para ver o que aconteceu com a água.</p>
+    <div class="painel"><div class="alt"><canvas id="ch-safras"></canvas></div></div></section>
+
+  <section><h2 id="t-dia">A água na safra</h2>
+    <div id="chips"></div>
+    <div class="painel"><div class="alt"><canvas id="ch-dia"></canvas></div></div></section>
+
+  <details><summary>Como ler este painel</summary>
+    <p><b>Calor na florada</b> (ISC): soma dos graus acima de 34 °C entre setembro e novembro. Quanto maior, mais flores perdidas.</p>
+    <p><b>Água atendida</b> (ISNA): quanto da água que a lavoura precisava ela realmente teve de setembro a março. 100% é sem falta.</p>
+    <p id="avisos"></p></details>
+</main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const num=(v,d=1)=>v.toLocaleString('pt-BR',{maximumFractionDigits:d});
+const C={leaf:[47,107,65],gold:[209,154,42],cherry:[176,40,58]};
+const mix=(a,b,t)=>`rgb(${a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(',')})`;
+const cor=r=>r<.5?mix(C.cherry,C.gold,r/.5):mix(C.gold,C.leaf,(r-.5)/.5);
+const E={sis:'sequeiro',safra:null,dados:[]}; let chS,chD,tm;
+Chart.defaults.color='#5c6f61'; Chart.defaults.font.family='"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif';
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)Chart.defaults.animation=false;
+
+async function api(p,o){const r=await fetch(p,o);const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'Não foi possível calcular com esses valores.');return j}
+function erro(e){const a=$('#aviso');a.style.display='block';a.textContent=e.message}
+function ok(){$('#aviso').style.display='none'}
+
+function ler(){return{recorte:$('#rec').value,irrigado:E.sis==='irrigado',prod_potencial_sc_ha:+$('#pot').value,
+  preco_saca_brl:+$('#preco').value,custo_fixo_ha:+$('#cfixo').value||0,custo_colheita_por_saca:+$('#ccol').value||0,
+  custo_irrigacao_brl_por_mm_ha:+$('#cirr').value||0,n_simulacoes:5000}}
+
+async function simular(){
+  const e=ler();$('#v-pot').textContent=e.prod_potencial_sc_ha+' sc/ha';$('#v-preco').textContent=brl(e.preco_saca_brl);
+  try{const r=await api('/simular',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(e)});ok();
+    const m=r.resumo,p=r.percentis_margem_brl_ha,pr=m.probabilidade_prejuizo_pct;
+    $('#hero').innerHTML=`Com o café a ${brl(e.preco_saca_brl)} a saca, a lavoura rende <em>${num(m.produtividade_media_sc_ha)} sc/ha</em> e deixa <em>${brl(m.margem_media_brl_ha)}</em> por hectare.`;
+    const rk=$('#risco');rk.className='risco '+(pr<10?'':pr<30?'med':'alto');
+    rk.innerHTML=`Chance de prejuízo: <strong>${num(pr)}%</strong> `+(pr<10?'(baixa)':pr<30?'(atenção)':'(alta)')+` · baseado em ${r.base_historica.n_safras} safras reais`;
+    $('#nums').innerHTML=`<div><span>Pior cenário (1 em 20)</span><b>${brl(m.pior_cenario_5pct_brl_ha)}</b></div>
+      <div><span>Cenário típico</span><b>${brl(p.p50)}</b></div><div><span>Melhor cenário (1 em 20)</span><b>${brl(m.melhor_cenario_95pct_brl_ha)}</b></div>`+
+      (r.lamina_irrigacao_media_mm!=null?`<div><span>Água de irrigação (set–mar)</span><b>${num(r.lamina_irrigacao_media_mm,0)} mm</b></div>`:'');
+    faixa(p)}catch(x){erro(x)}}
+
+function faixa(p){const lo=Math.min(p.p5,0),hi=Math.max(p.p95,0),pad=(hi-lo)*.1,a=lo-pad,b=hi+pad,x=v=>(v-a)/(b-a)*100;
+  $('#faixa').innerHTML=`<div class="range" style="left:${x(p.p5)}%;width:${x(p.p95)-x(p.p5)}%"></div>
+   <div class="zero" style="left:${x(0)}%"></div><small style="left:calc(${x(0)}% + 6px);top:3px">R$ 0</small>
+   <div class="med" style="left:${x(p.p50)}%"></div>
+   <small style="left:${x(p.p5)}%;transform:translateX(-50%)">${brl(p.p5)}</small>
+   <small style="left:${x(p.p95)}%;transform:translateX(-50%)">${brl(p.p95)}</small>`}
+
+async function safras(){
+  try{const e=ler(),r=await api(`/safras?sistema=${E.sis}&potencial_sc_ha=${e.prod_potencial_sc_ha}`);ok();E.dados=r.safras;
+    if(!E.safra||!E.dados.some(s=>s.safra===E.safra))E.safra=E.dados.reduce((m,s)=>s.produtividade_relativa<m.produtividade_relativa?s:m).safra;
+    const cfg={type:'bar',data:{labels:E.dados.map(s=>s.rotulo),datasets:[{data:E.dados.map(s=>s.produtividade_estimada_sc_ha),
+      backgroundColor:E.dados.map(s=>cor(s.produtividade_relativa)),borderRadius:6,
+      borderColor:E.dados.map(s=>s.safra===E.safra?'#14291b':'transparent'),borderWidth:3}]},
+      options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${num(c.parsed.y)} sc/ha`}}},
+      scales:{y:{beginAtZero:true,title:{display:true,text:'sacas por hectare'}},x:{grid:{display:false}}},
+      onClick:(_,el)=>{if(el.length){E.safra=E.dados[el[0].index].safra;safras()}}}};
+    chS?.destroy();chS=new Chart($('#ch-safras'),cfg);await dia()}catch(x){erro(x)}}
+
+async function dia(){
+  const s=E.dados.find(d=>d.safra===E.safra);if(!s)return;
+  try{const r=await api(`/safras/${s.safra}/diario?sistema=${E.sis}`);
+    $('#t-dia').textContent=`A água na safra ${s.rotulo}`;
+    $('#chips').innerHTML=`<span class="chip">Calor na florada: ${num(s.isc_acumulado,0)} °C·dia</span><span class="chip">Água atendida: ${num(s.isna_seq*100,0)}%${E.sis==='irrigado'?' (sem irrigação)':''}</span><span class="chip">Chuva de set a mar: ${num(s.chuva_set_mar_mm,0)} mm</span>`+
+      (E.sis==='irrigado'?`<span class="chip">Irrigação: ${num(s.lamina_irrigacao_set_mar_mm,0)} mm</span>`:'');
+    const lb=r.data.map(d=>d.slice(8)+'/'+d.slice(5,7));
+    chD?.destroy();chD=new Chart($('#ch-dia'),{data:{labels:lb,datasets:[
+      {type:'bar',label:'Chuva (mm)',data:r.chuva_mm,backgroundColor:'#2b6f9aaa',yAxisID:'y',order:4},
+      {type:'line',label:'O que a lavoura precisa',data:r.etc_mm,borderColor:'#d19a2a',borderDash:[5,4],pointRadius:0,borderWidth:2,yAxisID:'y',order:2},
+      {type:'line',label:'O que ela consegue usar',data:r.etr_mm,borderColor:'#b0283a',pointRadius:0,borderWidth:2,yAxisID:'y',order:1},
+      {type:'line',label:'Água guardada no solo (mm)',data:r.arm_mm,borderColor:'#2f6b41',backgroundColor:'#2f6b4122',fill:true,pointRadius:0,borderWidth:2,yAxisID:'y1',order:3}]},
+      options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      scales:{y:{beginAtZero:true,title:{display:true,text:'mm por dia'}},y1:{position:'right',beginAtZero:true,grid:{drawOnChartArea:false},title:{display:true,text:'mm no solo'}},
+      x:{ticks:{maxTicksLimit:12,maxRotation:0},grid:{display:false}}},plugins:{legend:{position:'bottom'}}}})}catch(x){erro(x)}}
+
+function sistema(s){E.sis=s;$('#b-seq').setAttribute('aria-pressed',s==='sequeiro');$('#b-irr').setAttribute('aria-pressed',s==='irrigado');
+  $('#c-irr').hidden=s!=='irrigado';atualizar()}
+function atualizar(){clearTimeout(tm);tm=setTimeout(()=>{simular();safras()},200)}
+$('#b-seq').onclick=()=>sistema('sequeiro');$('#b-irr').onclick=()=>sistema('irrigado');
+['pot','preco','cfixo','ccol','cirr','rec'].forEach(i=>$('#'+i).addEventListener('input',atualizar));
+fetch('/parametros').then(r=>r.json()).then(j=>{$('#avisos').innerHTML='<b>Atenção:</b> '+(j.avisos||[]).join(' ')}).catch(()=>{});
+atualizar();
+</script>
+</body>
+</html>

@@ -25,7 +25,7 @@ Projeto de doutorado direto. Cadeia: clima → balanço hídrico → produtivida
     python scripts/05_balanco_hidrico.py --normalizar-isc
     streamlit run src/gemeo_cafe/app/app_streamlit.py
 
-API (Swagger em http://127.0.0.1:8000/docs): `uvicorn gemeo_cafe.api.main:app --reload`
+Painel visual + API: `uvicorn gemeo_cafe.api.main:app --reload` e abra http://127.0.0.1:8000 (Swagger técnico em /docs)
 
 Banco (opcional, requer Docker): `docker compose up -d` e depois `python scripts/04_carregar_banco.py`.
 No Linux/macOS os mesmos passos existem como `make setup`, `make base`, `make app`, `make test`.

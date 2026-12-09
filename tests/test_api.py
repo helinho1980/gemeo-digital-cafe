@@ -92,3 +92,9 @@ def test_simular_historico_sem_safras_suficientes():
                       "prod_rel_seq": [.5, .6], "prod_rel_irr": [.9, .9], "lamina_irrigacao_set_mar_mm": [0, 0]})
     with pytest.raises(ValueError):
         simular_historico(r, ParametrosSafra())
+
+
+def test_painel_html(cliente):
+    r = cliente.get("/painel")
+    assert r.status_code == 200 and "Gêmeo Digital do Café" in r.text
+    assert cliente.get("/", follow_redirects=False).headers["location"] == "/painel"
